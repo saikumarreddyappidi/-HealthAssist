@@ -11,21 +11,48 @@ from werkzeug.utils import secure_filename
 
 # ================= APP CONFIG =================
 app = Flask(__name__)
-app.secret_key = "healthassist_secure_key"
 
-UPLOAD_FOLDER = "data"
+IS_PRODUCTION = os.environ.get("APP_ENV", "development").lower() == "production"
+required_production_settings = ("FLASK_SECRET_KEY", "PATIENT_PASSWORD", "ADMIN_PASSWORD")
+missing_production_settings = [
+    key for key in required_production_settings if not os.environ.get(key)
+]
+if IS_PRODUCTION and missing_production_settings:
+    raise RuntimeError(
+        "Missing required production environment variables: "
+        + ", ".join(missing_production_settings)
+    )
+
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=IS_PRODUCTION,
+)
+
+UPLOAD_FOLDER = os.path.join(app.root_path, os.environ.get("UPLOAD_FOLDER", "data"))
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5MB
 
-# ===== WINDOWS TESSERACT PATH (IMPORTANT) =====
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+tesseract_cmd = os.environ.get("TESSERACT_CMD")
+if tesseract_cmd:
+    pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
+elif os.name == "nt":
+    windows_tesseract_path = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    if os.path.exists(windows_tesseract_path):
+        pytesseract.pytesseract.tesseract_cmd = windows_tesseract_path
 
 # ================= LOAD MODELS =================
 heart_model = joblib.load("models/heart_risk_model.pkl")
 diabetes_model = joblib.load("models/diabetes_risk_model.pkl")
 kidney_model = joblib.load("models/kidney_risk_model.pkl")
 urine_model = joblib.load("models/urinalysis_risk_pipeline.pkl")
+
+urine_preprocessor = urine_model.named_steps["preprocess"]
+urine_categorical_columns = urine_preprocessor.transformers_[0][2]
+urine_categorical_values = urine_preprocessor.named_transformers_["cat"].categories_
+urine_form_options = dict(zip(urine_categorical_columns, urine_categorical_values))
 
 # ===== MEDICAL REPORT MODELS =====
 ckd_report_model = joblib.load("models/ckd_medical_report_model.pkl")
@@ -107,8 +134,14 @@ def login():
     role = request.form.get("role")
 
     users = {
-        "patient": {"username": "patient", "password": "patient123"},
-        "admin": {"username": "admin", "password": "admin123"}
+        "patient": {
+            "username": os.environ.get("PATIENT_USERNAME", "patient"),
+            "password": os.environ.get("PATIENT_PASSWORD", "patient123"),
+        },
+        "admin": {
+            "username": os.environ.get("ADMIN_USERNAME", "admin"),
+            "password": os.environ.get("ADMIN_PASSWORD", "admin123"),
+        },
     }
 
     if role in users and username == users[role]["username"] and password == users[role]["password"]:
@@ -158,7 +191,7 @@ def kidney_page():
 def urine_page():
     if "user" not in session:
         return redirect("/")
-    return render_template("urine.html")
+    return render_template("urine.html", urine_form_options=urine_form_options)
 
 
 @app.route("/report")
@@ -238,7 +271,10 @@ def predict_kidney():
 @app.route("/predict/urine", methods=["POST"])
 def predict_urine():
     try:
-        df = pd.DataFrame([request.form])
+        values = request.form.to_dict()
+        for field in ("Age", "pH", "Specific Gravity"):
+            values[field] = float(values[field])
+        df = pd.DataFrame([values])
         prob = urine_model.predict_proba(df)[0][1]
         risk = risk_level(prob)
 
@@ -353,4 +389,9 @@ def admin_dashboard():
 
 # ================= RUN =================
 if __name__ == "__main__":
-    app.run(debug=True)
+    debug = os.environ.get("FLASK_DEBUG", "").lower() == "true" and not IS_PRODUCTION
+    app.run(
+        debug=debug,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "5000")),
+    )

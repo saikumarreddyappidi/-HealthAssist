@@ -76,64 +76,32 @@
             <form action="/predict/urine" method="post">
 
                 <div class="grid">
-
                     <div>
-                        <label>Urine Color</label>
-                        <select name="color" required>
-                            <option value="">Select</option>
-                            <option value="0">Clear</option>
-                            <option value="1">Yellow</option>
-                            <option value="2">Dark Yellow</option>
-                        </select>
+                        <label>Age</label>
+                        <input type="number" name="Age" min="1" max="120" required>
                     </div>
 
+                    {% for field, categories in urine_form_options.items() %}
                     <div>
-                        <label>Transparency</label>
-                        <select name="transparency" required>
+                        <label>{{ field }}</label>
+                        <select name="{{ field }}" required>
                             <option value="">Select</option>
-                            <option value="0">Clear</option>
-                            <option value="1">Cloudy</option>
+                            {% for category in categories %}
+                            <option value="{{ category }}">{{ category }}</option>
+                            {% endfor %}
                         </select>
                     </div>
-
-                    <div>
-                        <label>Glucose</label>
-                        <select name="glucose" required>
-                            <option value="">Select</option>
-                            <option value="0">Normal</option>
-                            <option value="1">Present</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>Protein</label>
-                        <select name="protein" required>
-                            <option value="">Select</option>
-                            <option value="0">Normal</option>
-                            <option value="1">Present</option>
-                        </select>
-                    </div>
+                    {% endfor %}
 
                     <div>
                         <label>pH</label>
-                        <input type="number" step="0.1" name="ph" min="4.5" max="9" required>
+                        <input type="number" step="0.1" name="pH" min="4.5" max="9" required>
                     </div>
 
                     <div>
                         <label>Specific Gravity</label>
-                        <input type="number" step="0.001" name="sg" min="1.005" max="1.030" required>
+                        <input type="number" step="0.001" name="Specific Gravity" min="1.005" max="1.030" required>
                     </div>
-
-                    <div>
-                        <label>White Blood Cells</label>
-                        <input type="number" name="wbc" min="0" max="50" required>
-                    </div>
-
-                    <div>
-                        <label>Red Blood Cells</label>
-                        <input type="number" name="rbc" min="0" max="50" required>
-                    </div>
-
                 </div>
 
                 <br>

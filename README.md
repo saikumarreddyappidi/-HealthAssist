@@ -175,13 +175,13 @@ git clone https://github.com/your-username/healthassist.git
 cd healthassist
 
 2️⃣ Install Dependencies
-pip install flask numpy pandas joblib scikit-learn pytesseract pdfplumber pillow
+pip install -r requirements.txt
 
 3️⃣ Install Tesseract OCR (Required)
 
 Download from: https://github.com/UB-Mannheim/tesseract/wiki
 
-Install and update path in app.py:
+Install Tesseract and, if it is not in the default Windows location, set `TESSERACT_CMD`.
 
 pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
 
@@ -195,6 +195,17 @@ http://127.0.0.1:5000
 
 This system provides AI-based risk estimation only and does not replace professional medical diagnosis or treatment.
 Always consult a qualified healthcare professional for clinical decisions.
+
+# ☁️ Demo Deployment (Render)
+
+The repository includes a Render Blueprint and Dockerfile. To create a demo service:
+
+1. Push the project to GitHub.
+2. In Render, choose **New → Blueprint** and select this repository.
+3. Review the generated `FLASK_SECRET_KEY`, `PATIENT_PASSWORD`, and `ADMIN_PASSWORD` values in the service environment settings.
+4. Deploy the service and use the generated patient/admin passwords with usernames `patient` and `admin`.
+
+Uploaded files and the free service filesystem are temporary. Do not upload real patient records or use this demo for clinical decisions. The default credentials in this README are for local development only.
 
 # 🌱 Future Enhancements
 
