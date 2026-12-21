@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ================= HEADER ================= -->
+<div class="card" style="border-left:6px solid #8e44ad;">
+    <h2 style="color:#8e44ad;display:flex;align-items:center;gap:8px;">
+        🛠 Admin Dashboard
+    </h2>
+    <p style="color:#94a3b8;">
+        System monitoring & administrative control panel
+    </p>
+    <p style="font-size:13px;color:#64748b;">
+        Logged in as <b>Administrator</b> • Academic Demo Environment
+    </p>
+</div>
+
+<br>
+
+<!-- ================= STAT CARDS ================= -->
+<div class="grid">
+
+    <!-- PATIENT USAGE -->
+    <div class="card" style="border-top:5px solid #38bdf8;">
+        <h3 style="color:#38bdf8;">👥 Patient Usage</h3>
+        <p style="color:#94a3b8;">Total screenings performed</p>
+        <span class="badge medium">Demo Data</span>
+        <p style="font-size:12px;color:#64748b;margin-top:8px;">
+            Real-time logging available in production
+        </p>
+    </div>
+
+    <!-- MODEL STATUS -->
+    <div class="card" style="border-top:5px solid #22c55e;">
+        <h3 style="color:#22c55e;">📊 ML Model Registry</h3>
+        <p style="color:#94a3b8;">Model availability & status</p>
+        <span class="badge low">All Models Active</span>
+        <ul style="font-size:12px;color:#94a3b8;margin-top:8px;">
+            <li>Heart Risk Model</li>
+            <li>Diabetes Risk Model</li>
+            <li>Kidney Risk Model</li>
+            <li>Urinalysis Model</li>
+        </ul>
+    </div>
+
+    <!-- SYSTEM HEALTH -->
+    <div class="card" style="border-top:5px solid #f97316;">
+        <h3 style="color:#f97316;">⚙ System Health</h3>
+        <p style="color:#94a3b8;">Server & application status</p>
+        <span class="badge low">Operational</span>
+        <p style="font-size:12px;color:#64748b;margin-top:8px;">
+            Flask • Python • Localhost
+        </p>
+    </div>
+
+</div>
+
+<br>
+
+<!-- ================= ADMIN FEATURES ================= -->
+<div class="card" style="border-left:6px solid #334155;">
+    <h3 style="color:#cbd5f5;">🔐 Administrative Capabilities</h3>
+
+    <ul style="line-height:1.9;color:#e5e7eb;">
+        <li>Monitor patient screening statistics</li>
+        <li>Analyze disease risk distribution trends</li>
+        <li>Verify machine learning model availability</li>
+        <li>Track system usage & performance</li>
+        <li>Future scope: Role-based access & audit logs</li>
+    </ul>
+
+    <p style="font-size:13px;color:#64748b;margin-top:10px;">
+        ⚠ This system provides decision support and does not replace medical professionals.
+    </p>
+</div>
+
+<br>
+
+<!-- ================= PATIENT ANALYTICS ================= -->
+<div class="card" style="border-left:6px solid #38bdf8;">
+    <h3 style="color:#38bdf8;">📈 Risk Analytics Overview</h3>
+    <p style="color:#94a3b8;">
+        Disease-wise risk distribution (aggregated demo data)
+    </p>
+</div>
+
+<br>
+
+<div class="grid">
+
+    <div class="card">
+        <canvas id="heartChart"></canvas>
+    </div>
+
+    <div class="card">
+        <canvas id="diabetesChart"></canvas>
+    </div>
+
+    <div class="card">
+        <canvas id="kidneyChart"></canvas>
+    </div>
+
+    <div class="card">
+        <canvas id="urineChart"></canvas>
+    </div>
+
+</div>
+
+<!-- ================= CHARTS ================= -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+function drawPie(id, title, data){
+    new Chart(document.getElementById(id),{
+        type:"pie",
+        data:{
+            labels:["Low Risk","Medium Risk","High Risk"],
+            datasets:[{
+                data:data,
+                backgroundColor:["#22c55e","#f97316","#ef4444"]
+            }]
+        },
+        options:{
+            plugins:{
+                title:{
+                    display:true,
+                    text:title,
+                    color:"#e5e7eb",
+                    font:{size:14}
+                },
+                legend:{
+                    labels:{color:"#e5e7eb"}
+                }
+            }
+        }
+    });
+}
+
+/* Demo analytics */
+drawPie("heartChart","❤️ Heart Disease",[20,35,45]);
+drawPie("diabetesChart","🩸 Diabetes",[40,30,30]);
+drawPie("kidneyChart","🧬 Kidney Disease",[25,25,50]);
+drawPie("urineChart","🧪 Urinalysis",[60,25,15]);
+</script>
+
+{% endblock %}

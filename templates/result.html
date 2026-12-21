@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ========================================================= -->
+<!-- ========== MULTI-DISEASE MEDICAL REPORT RESULTS ========= -->
+<!-- ========================================================= -->
+{% if results is defined %}
+<h2 style="margin-bottom:20px;">📄 Medical Report – Prediction Summary</h2>
+
+<div class="grid">
+    {% for disease, outcome in results.items() %}
+    <div class="card"
+         style="border-left:6px solid {% if 'Detected' in outcome or 'Risk' in outcome or 'Abnormal' in outcome %}#e74c3c{% else %}#2ecc71{% endif %};">
+
+        <h3>{{ disease }}</h3>
+
+        <span class="badge {% if 'Detected' in outcome or 'Risk' in outcome or 'Abnormal' in outcome %}high{% else %}low{% endif %}">
+            {{ outcome }}
+        </span>
+
+        <p style="margin-top:12px;">
+            {% if 'Detected' in outcome or 'Risk' in outcome or 'Abnormal' in outcome %}
+                ⚠ Medical attention is recommended.
+            {% else %}
+                ✅ No abnormal findings detected.
+            {% endif %}
+        </p>
+
+        <p style="font-size:13px;color:#64748b;">
+            Result generated using medical report analysis and machine learning inference.
+        </p>
+    </div>
+    {% endfor %}
+</div>
+
+<a href="/dashboard" class="btn-back">⬅ Back to Dashboard</a>
+<hr style="margin:30px 0;">
+{% endif %}
+
+<!-- ========================================================= -->
+<!-- ========== SINGLE-DISEASE RESULT ======================== -->
+<!-- ========================================================= -->
+{% if results is not defined %}
+
+<h2 style="margin-bottom:20px;">📊 {{ title }} – Risk Assessment Result</h2>
+
+<div class="grid">
+
+    <!-- ================= RESULT CARD ================= -->
+    <div class="card"
+         style="border-left:6px solid {% if risk=='Low Risk' %}#2ecc71{% elif risk=='Medium Risk' %}#f39c12{% else %}#e74c3c{% endif %};">
+
+        <h3>🩺 Risk Summary</h3>
+
+        <span class="badge {% if risk=='Low Risk' %}low{% elif risk=='Medium Risk' %}medium{% else %}high{% endif %}">
+            {{ risk }}
+        </span>
+
+        <p><b>Severity Score:</b> {{ severity }}%</p>
+        <p><b>Risk Probability:</b> {{ probability }}%</p>
+
+        <hr>
+
+        <h4>🔍 Clinical Interpretation</h4>
+        {% if risk=='Low Risk' %}
+            <p style="color:#16a34a;">Clinical indicators are within normal limits.</p>
+        {% elif risk=='Medium Risk' %}
+            <p style="color:#d97706;">Preventive care is advised.</p>
+        {% else %}
+            <p style="color:#dc2626;">Immediate medical consultation recommended.</p>
+        {% endif %}
+
+        <h4>💡 Recommendations</h4>
+        <ul>
+            {% if risk=='Low Risk' %}
+                <li>Maintain healthy lifestyle</li>
+                <li>Annual checkups</li>
+            {% elif risk=='Medium Risk' %}
+                <li>Consult physician</li>
+                <li>Diet & exercise</li>
+            {% else %}
+                <li>Immediate specialist consultation</li>
+                <li>Further diagnostics</li>
+            {% endif %}
+        </ul>
+    </div>
+
+    <!-- ================= DOCTOR CARD ================= -->
+    <div class="card" style="border-left:6px solid #2563eb;">
+        <h3>👨‍⚕ Doctor Recommendation</h3>
+        <p>{{ recommendation }}</p>
+    </div>
+
+    <!-- ================= GRAPH CARD ================= -->
+    <div class="card">
+        <h3>📈 Risk Visualization</h3>
+        <canvas id="lineChart"></canvas>
+    </div>
+
+</div>
+
+<a href="/dashboard" class="btn-back">⬅ Back to Dashboard</a>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+new Chart(document.getElementById("lineChart"), {
+    type: "line",
+    data: {
+        labels: ["Baseline", "Severity", "Probability"],
+        datasets: [{
+            label: "Risk Trend",
+            data: [20, {{ severity|default(0) }}, {{ probability|default(0) }}],
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56,189,248,0.2)",
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: {
+        scales: { y: { beginAtZero: true, max: 100 } }
+    }
+});
+</script>
+
+{% endif %}
+
+<style>
+.badge{padding:6px 14px;border-radius:20px;color:white;font-weight:bold}
+.badge.low{background:#2ecc71}
+.badge.medium{background:#f39c12}
+.badge.high{background:#e74c3c}
+.btn-back{display:inline-block;margin-top:20px;padding:8px 16px;background:#334155;color:white;border-radius:6px;text-decoration:none}
+</style>
+
+{% endblock %}

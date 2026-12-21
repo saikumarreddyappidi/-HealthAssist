@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="margin-bottom:20px;">📄 Upload Medical Report</h2>
+
+<div class="card" style="max-width:700px;margin:auto;">
+
+    <p style="color:#94a3b8;margin-bottom:20px;">
+        Upload a medical report (PDF or Image). The system will analyze the report
+        and predict possible disease risks.
+    </p>
+
+    <!-- ================= UPLOAD FORM ================= -->
+  <form action="/upload_report" method="post" enctype="multipart/form-data">
+
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block;margin-bottom:8px;">
+                Select Medical Report
+            </label>
+            <input 
+                type="file" 
+                name="report"
+                accept=".pdf,.png,.jpg,.jpeg"
+                required
+                style="padding:10px;background:#020617;color:#e5e7eb;border-radius:8px;width:100%;"
+            >
+        </div>
+
+        <div style="margin-bottom:20px;">
+            <label style="display:block;margin-bottom:8px;">
+                Report Type
+            </label>
+            <select name="report_type" required
+                style="padding:10px;background:#020617;color:#e5e7eb;border-radius:8px;width:100%;">
+                <option value="">Select</option>
+                <option value="blood">Blood Test Report</option>
+                <option value="urine">Urine Test Report</option>
+                <option value="kidney">Kidney Function Report</option>
+                <option value="diabetes">Diabetes Report</option>
+                <option value="heart">Heart / Cardiac Report</option>
+            </select>
+        </div>
+
+        <button type="submit"
+            style="
+                padding:10px 20px;
+                background:#38bdf8;
+                color:#020617;
+                border:none;
+                border-radius:8px;
+                font-weight:bold;
+                cursor:pointer;
+            ">
+            🔍 Analyze Medical Report
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

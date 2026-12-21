@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>HealthAssist</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI",sans-serif;
+    background:#0f172a;
+    color:#e5e7eb
+}
+.container{
+    display:flex;
+    height:100vh
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    background:#020617;
+    padding:20px;
+    box-shadow:2px 0 15px rgba(0,0,0,0.6);
+}
+.sidebar h2{
+    color:#38bdf8;
+    margin-bottom:15px;
+}
+.sidebar hr{
+    border:0;
+    height:1px;
+    background:#1e293b;
+    margin:15px 0;
+}
+.sidebar a{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    text-decoration:none;
+    color:#cbd5f5;
+    border-radius:12px;
+    transition:0.2s ease;
+}
+.sidebar a:hover{
+    background:#1e293b;
+    color:#38bdf8;
+    transform:translateX(4px);
+}
+.sidebar a.active{
+    background:#1e293b;
+    color:#38bdf8;
+    font-weight:bold;
+    border-left:4px solid #38bdf8;
+}
+
+/* CONTENT */
+.content{
+    flex:1;
+    padding:30px;
+    overflow:auto;
+    position:relative;
+}
+
+/* PROFILE BAR */
+.profile-bar{
+    position:absolute;
+    top:20px;
+    right:30px;
+    background:#020617;
+    padding:10px 16px;
+    border-radius:14px;
+    box-shadow:0 0 20px rgba(0,0,0,0.5);
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+.profile-bar span{
+    font-size:14px;
+    color:#cbd5f5;
+}
+
+/* PROFILE IMAGE */
+.profile-img{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:2px solid #38bdf8;
+    object-fit:cover;
+}
+
+/* CARD */
+.card{
+    background:#020617;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 0 25px rgba(0,0,0,.6);
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:20px;
+}
+
+/* BADGES */
+.badge{
+    padding:6px 14px;
+    border-radius:20px;
+    font-weight:bold;
+    color:#020617;
+    display:inline-block;
+    margin-top:10px;
+}
+.low{background:#22c55e}
+.medium{background:#f97316}
+.high{background:#ef4444}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- ================= SIDEBAR ================= -->
+<div class="sidebar">
+<h2>🩺 HealthAssist</h2>
+
+<a href="/dashboard" class="{% if request.path=='/dashboard' %}active{% endif %}">
+📊 Dashboard
+</a>
+
+<hr>
+
+<a href="/admin" class="{% if request.path=='/admin' %}active{% endif %}">
+🛠 Admin
+</a>
+
+<a href="/heart" class="{% if request.path=='/heart' %}active{% endif %}">
+❤️ Heart
+</a>
+
+<a href="/diabetes" class="{% if request.path=='/diabetes' %}active{% endif %}">
+🩸 Diabetes
+</a>
+
+<a href="/kidney" class="{% if request.path=='/kidney' %}active{% endif %}">
+🧬 Kidney
+</a>
+
+<a href="/urine" class="{% if request.path=='/urine' %}active{% endif %}">
+🧪 Urinalysis
+</a>
+
+<hr>
+
+<a href="/report" class="{% if request.path=='/report' %}active{% endif %}">
+📄 Medical Report
+</a>
+
+<hr>
+
+<a href="/logout" style="color:#ef4444">
+🚪 Logout
+</a>
+</div>
+
+<!-- ================= CONTENT ================= -->
+<div class="content">
+
+    <!-- PROFILE BAR -->
+    {% if session.get("user") %}
+    <div class="profile-bar">
+
+        <!-- PROFILE IMAGE -->
+        <img 
+            src="{{ url_for('static', filename='profile.png') }}"
+            class="profile-img"
+            alt="Profile"
+        >
+
+        <span>
+            {{ session.get("user")|capitalize }}  
+            <br>
+            <small style="color:#94a3b8;">
+                {{ session.get("role")|capitalize }}
+            </small>
+        </span>
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</div>
+
+</div>
+</body>
+</html>

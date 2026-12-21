@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+
+    <!-- HEADER -->
+    <h2 style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        🧬 Kidney Disease Risk Prediction
+    </h2>
+    <p style="color:#94a3b8;margin-bottom:25px;">
+        Enter renal function and clinical parameters for kidney risk screening
+    </p>
+
+    <!-- ================== REPORT OPTION ================== -->
+    <div class="card" style="
+        background:#020617;
+        border-left:6px solid #38bdf8;
+        margin-bottom:25px;
+    ">
+        <h3>📄 Predict Using Medical Report</h3>
+        <p style="color:#94a3b8;">
+            Upload laboratory reports to automatically detect kidney disease risk.
+        </p>
+        <a href="/report" style="
+            display:inline-block;
+            margin-top:10px;
+            padding:8px 16px;
+            background:#38bdf8;
+            color:#020617;
+            border-radius:8px;
+            text-decoration:none;
+            font-weight:bold;
+        ">
+            Upload Medical Report
+        </a>
+    </div>
+
+    <!-- ================== DOCTOR INFO ================== -->
+    <div class="card" style="
+        background:#020617;
+        border-left:6px solid #22c55e;
+        margin-bottom:30px;
+    ">
+        <h3>👨‍⚕ Nephrologist Guidance</h3>
+        <p style="color:#94a3b8;">
+            This AI system highlights potential kidney disease risk based on laboratory parameters.
+            Final diagnosis and treatment decisions must be taken by a qualified nephrologist.
+        </p>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:30px;align-items:start;">
+
+        <!-- LEFT : KIDNEY IMAGE -->
+        <div style="text-align:center;">
+            <img 
+                src="/static/kidney.webp"
+                alt="Kidney Anatomy"
+                style="
+                    max-width:100%;
+                    border-radius:12px;
+                    box-shadow:0 0 20px rgba(0,120,255,0.25);
+                "
+            >
+            <p style="margin-top:10px;color:#94a3b8;">
+                Kidney & Renal Function Overview
+            </p>
+        </div>
+
+        <!-- RIGHT : FORM -->
+        <div>
+
+            <h3 style="margin-bottom:15px;">📝 Enter Patient Values</h3>
+
+            <form action="/predict/kidney" method="post">
+
+                <div class="grid">
+
+                    <div>
+                        <label>Age (years)</label>
+                        <input type="number" name="age_k" min="1" max="120" required>
+                    </div>
+
+                    <div>
+                        <label>Blood Pressure (mmHg)</label>
+                        <input type="number" name="bp_k" min="60" max="220" required>
+                    </div>
+
+                    <div>
+                        <label>Specific Gravity</label>
+                        <input type="number" step="0.001" name="sg" min="1.005" max="1.030" required>
+                    </div>
+
+                    <div>
+                        <label>Albumin (0–5)</label>
+                        <select name="al" required>
+                            <option value="">Select</option>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Sugar (0–5)</label>
+                        <select name="su" required>
+                            <option value="">Select</option>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Blood Glucose Random (mg/dL)</label>
+                        <input type="number" name="bgr" min="70" max="500" required>
+                    </div>
+
+                    <div>
+                        <label>Blood Urea (mg/dL)</label>
+                        <input type="number" name="bu" min="5" max="300" required>
+                    </div>
+
+                    <div>
+                        <label>Serum Creatinine (mg/dL)</label>
+                        <input type="number" step="0.1" name="sc" min="0.1" max="15" required>
+                    </div>
+
+                    <div>
+                        <label>Sodium (mEq/L)</label>
+                        <input type="number" name="sod" min="110" max="170" required>
+                    </div>
+
+                    <div>
+                        <label>Potassium (mEq/L)</label>
+                        <input type="number" step="0.1" name="pot" min="2.5" max="7.5" required>
+                    </div>
+
+                    <div>
+                        <label>Hemoglobin (g/dL)</label>
+                        <input type="number" step="0.1" name="hemo" min="3" max="20" required>
+                    </div>
+
+                    <div>
+                        <label>Hypertension</label>
+                        <select name="htn" required>
+                            <option value="">Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Diabetes Mellitus</label>
+                        <select name="dm" required>
+                            <option value="">Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Appetite</label>
+                        <select name="appet" required>
+                            <option value="">Select</option>
+                            <option value="1">Good</option>
+                            <option value="0">Poor</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Pedal Edema</label>
+                        <select name="pe" required>
+                            <option value="">Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Anemia</label>
+                        <select name="ane" required>
+                            <option value="">Select</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <br>
+
+                <button type="submit">
+                    🔍 Predict Kidney Risk
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <p style="margin-top:25px;font-size:13px;color:#94a3b8;">
+        ⚠ Disclaimer: This AI-based system assists in kidney risk assessment and does not replace professional medical diagnosis.
+    </p>
+
+</div>
+
+{% endblock %}

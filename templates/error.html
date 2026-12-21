@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HealthAssist | Input Error</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #020617, #0f172a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        .error-card {
+            background: #020617;
+            padding: 35px;
+            width: 420px;
+            border-radius: 18px;
+            box-shadow: 0 0 35px rgba(220,38,38,0.35);
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #ef4444;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            color: #e5e7eb;
+            margin: 15px 0;
+            font-size: 15px;
+        }
+
+        .hint {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .disclaimer {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 18px;
+        }
+
+        a {
+            display: inline-block;
+            padding: 10px 18px;
+            background: #38bdf8;
+            color: #020617;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            background: #0ea5e9;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="error-card">
+
+    <div class="icon">⚠️</div>
+
+    <h2>Input Error</h2>
+
+    <p class="message">
+        {{ error_message or "An unexpected input validation error occurred." }}
+    </p>
+
+    <p class="hint">
+        Please ensure all required fields are filled correctly.<br>
+        Numeric fields must contain valid numbers and selected options must be appropriate.
+    </p>
+
+    <p class="disclaimer">
+        ⚕ This system provides clinical decision support and does not replace professional medical judgment.
+    </p>
+
+    <a href="javascript:history.back()">⬅ Go Back & Fix</a>
+
+</div>
+
+</body>
+</html>

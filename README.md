@@ -1,0 +1,214 @@
+# 🏥 HealthAssist – AI-Based Clinical Decision Support System
+
+HealthAssist is a web-based AI-powered Clinical Decision Support System (CDSS) designed to assist doctors and patients in early disease risk prediction and preventive healthcare planning.
+The system integrates Machine Learning models, medical report analysis, and interactive dashboards to provide explainable and user-friendly health insights.
+
+
+# 🚀 Features
+🔐 Authentication
+
+Role-based login (Patient / Admin)
+
+Secure session handling
+
+🧠 Disease Risk Prediction (Form-Based)
+
+❤️ Heart Disease
+
+🩸 Diabetes
+
+🧬 Kidney Disease
+
+🧪 Urinalysis Abnormality
+
+
+# Each module:
+
+Accepts clinical parameters
+
+Predicts risk level (Low / Medium / High)
+
+Shows severity %, probability, and doctor recommendations
+
+Includes visual risk charts
+
+
+# 📄 Medical Report Analysis (OCR-Based)
+
+Upload PDF / Image medical reports
+
+OCR using Tesseract + PDFPlumber
+
+Automatic extraction of lab values
+
+Multi-disease prediction from a single report
+
+Results displayed on dashboard
+
+
+# 📊 Dashboard
+
+Centralized patient dashboard
+
+Disease module navigation
+
+Medical report summary cards
+
+Visual anatomy and profile UI
+
+# 🛠 Admin Dashboard
+
+System monitoring
+
+Model status overview
+
+Risk distribution charts (demo analytics)
+
+Future-ready for user management
+
+# 🧩 Tech Stack
+Frontend
+
+HTML5, CSS3
+
+Jinja2 Templates
+
+Chart.js for visualizations
+
+Backend
+
+Python
+
+Flask Framework
+
+Machine Learning
+
+Scikit-learn
+
+Joblib (model persistence)
+
+OCR & File Processing
+
+Tesseract OCR
+
+PyTesseract
+
+PDFPlumber
+
+Pillow (PIL)
+
+# 📁 Project Structure
+HealthAssist/
+
+│
+
+├── app.py
+
+├── models/
+
+│   ├── heart_risk_model.pkl
+
+│   ├── diabetes_risk_model.pkl
+
+│   ├── kidney_risk_model.pkl
+
+│   └── urinalysis_risk_pipeline.pkl
+
+│
+
+├── templates/
+
+│   ├── base.html
+
+│   ├── login.html
+
+│   ├── dashboard.html
+
+│   ├── heart.html
+
+│   ├── diabetes.html
+
+│   ├── kidney.html
+
+│   ├── urine.html
+
+│   ├── report_upload.html
+
+│   ├── result.html
+
+│   ├── admin_dashboard.html
+
+│   └── error.html
+
+│
+
+├── static/
+
+│   └── images/
+
+│
+
+├── data/
+
+│   └── uploaded_reports
+
+│
+
+└── README.md
+
+# 🔑 Default Login Credentials
+👤 Patient
+
+Username: patient
+
+Password: patient123
+
+🛠 Admin
+
+Username: admin
+
+Password: admin123
+
+# ⚙ Installation & Setup
+1️⃣ Clone Repository
+git clone https://github.com/your-username/healthassist.git
+cd healthassist
+
+2️⃣ Install Dependencies
+pip install flask numpy pandas joblib scikit-learn pytesseract pdfplumber pillow
+
+3️⃣ Install Tesseract OCR (Required)
+
+Download from: https://github.com/UB-Mannheim/tesseract/wiki
+
+Install and update path in app.py:
+
+pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+4️⃣ Run Application
+python app.py
+
+5️⃣ Open Browser
+http://127.0.0.1:5000
+
+# ⚠ Disclaimer
+
+This system provides AI-based risk estimation only and does not replace professional medical diagnosis or treatment.
+Always consult a qualified healthcare professional for clinical decisions.
+
+# 🌱 Future Enhancements
+
+Explainable AI (SHAP / Grad-CAM)
+
+Doctor recommendation engine
+
+PDF health report generation
+
+Cloud deployment
+
+Real hospital data integration
+
+# 👨‍💻 Author
+
+Chandu Chinthada
+AI & Healthcare ML Project

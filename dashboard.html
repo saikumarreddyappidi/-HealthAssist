@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- ================= TOP BAR ================= -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+
+    <h2>📊 Dashboard</h2>
+
+    <!-- ===== PROFILE DROPDOWN ===== -->
+    <div style="position:relative;">
+        <img 
+            src="/static/profile.png"
+            alt="Profile"
+            id="profileBtn"
+            onerror="this.src='/static/default_user.png'"
+            style="
+                width:42px;
+                height:42px;
+                border-radius:50%;
+                cursor:pointer;
+                border:2px solid #38bdf8;
+            "
+            onclick="toggleProfile()"
+        >
+
+        <div id="profileMenu" style="
+            display:none;
+            position:absolute;
+            right:0;
+            top:50px;
+            background:#020617;
+            border-radius:12px;
+            box-shadow:0 10px 25px rgba(0,0,0,0.6);
+            width:180px;
+            z-index:100;
+        ">
+            <a href="/profile" style="display:block;padding:12px;color:#e5e7eb;text-decoration:none;">👤 My Profile</a>
+            <a href="/my-reports" style="display:block;padding:12px;color:#e5e7eb;text-decoration:none;">📄 My Reports</a>
+            <hr style="border:0;height:1px;background:#1e293b;">
+            <a href="/logout" style="display:block;padding:12px;color:#ef4444;text-decoration:none;">🚪 Logout</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= CENTER IMAGE ================= -->
+<div class="card" style="display:flex;justify-content:center;align-items:center;margin-bottom:30px;padding:25px;">
+    <div style="text-align:center;">
+        <img 
+            src="/static/Anotomy.jpg"
+            alt="Human Anatomy"
+            style="
+                max-width:380px;
+                width:100%;
+                border-radius:16px;
+                box-shadow:0 0 25px rgba(255,0,0,0.35);
+            "
+        >
+        <p style="margin-top:12px;color:#94a3b8;font-weight:500;">
+            Anatomy Overview
+        </p>
+    </div>
+</div>
+
+<!-- ================= MEDICAL REPORT RESULTS ================= -->
+{% if results %}
+<div class="card" style="margin-bottom:30px;">
+    <h3 style="margin-bottom:15px;">📄 Medical Report Prediction Summary</h3>
+
+    <div class="grid">
+        {% for disease, outcome in results.items() %}
+        <div class="card"
+             style="border-left:6px solid {% if 'Detected' in outcome or 'Risk' in outcome or 'Abnormal' in outcome %}#ef4444{% else %}#22c55e{% endif %};">
+
+            <h4>{{ disease }}</h4>
+
+            <span class="badge {% if 'Detected' in outcome or 'Risk' in outcome or 'Abnormal' in outcome %}high{% else %}low{% endif %}">
+                {{ outcome }}
+            </span>
+
+            <p style="margin-top:10px;">
+                {% if 'Detected' in outcome or 'Risk' in outcome or 'Abnormal' in outcome %}
+                    ⚠ Please consult a doctor.
+                {% else %}
+                    ✅ No abnormal findings.
+                {% endif %}
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ================= MODULES ================= -->
+<div class="grid">
+
+    <div class="card">
+        <h3>❤️ Heart Disease</h3>
+        <p>Analyze cardiac health risk using clinical parameters.</p>
+        <a href="/heart" class="badge low">Open</a>
+    </div>
+
+    <div class="card">
+        <h3>🩸 Diabetes</h3>
+        <p>Predict diabetes risk using glucose and BMI values.</p>
+        <a href="/diabetes" class="badge low">Open</a>
+    </div>
+
+    <div class="card">
+        <h3>🧬 Kidney Disease</h3>
+        <p>Assess kidney disease risk using lab parameters.</p>
+        <a href="/kidney" class="badge low">Open</a>
+    </div>
+
+    <div class="card">
+        <h3>🧪 Urinalysis</h3>
+        <p>Detect abnormalities in urine test results.</p>
+        <a href="/urine" class="badge low">Open</a>
+    </div>
+
+    <div class="card" style="border-left:6px solid #38bdf8;">
+        <h3>📄 Medical Report</h3>
+        <p>Upload lab reports to predict multiple diseases at once.</p>
+        <a href="/report" class="badge medium">Upload</a>
+    </div>
+
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function toggleProfile(){
+    const menu = document.getElementById("profileMenu");
+    menu.style.display = (menu.style.display === "block") ? "none" : "block";
+}
+</script>
+
+{% endblock %}

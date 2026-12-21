@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+
+    <!-- HEADER -->
+    <h2 style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        🧪 Urinalysis Risk Prediction
+    </h2>
+    <p style="color:#94a3b8;margin-bottom:25px;">
+        Enter urine test parameters to detect possible abnormalities
+    </p>
+
+    <!-- ================== REPORT OPTION ================== -->
+    <div class="card" style="
+        background:#020617;
+        border-left:6px solid #38bdf8;
+        margin-bottom:25px;
+    ">
+        <h3>📄 Predict Using Medical Report</h3>
+        <p style="color:#94a3b8;">
+            Upload urinalysis or laboratory reports to automatically detect abnormalities.
+        </p>
+        <a href="/report" style="
+            display:inline-block;
+            margin-top:10px;
+            padding:8px 16px;
+            background:#38bdf8;
+            color:#020617;
+            border-radius:8px;
+            text-decoration:none;
+            font-weight:bold;
+        ">
+            Upload Medical Report
+        </a>
+    </div>
+
+    <!-- ================== DOCTOR INFO ================== -->
+    <div class="card" style="
+        background:#020617;
+        border-left:6px solid #22c55e;
+        margin-bottom:30px;
+    ">
+        <h3>👨‍⚕ Physician / Pathologist Guidance</h3>
+        <p style="color:#94a3b8;">
+            This AI-based urinalysis module helps identify potential abnormalities such as infections,
+            renal issues, or metabolic disorders. Final diagnosis must be confirmed by a qualified physician
+            or pathologist.
+        </p>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:30px;align-items:start;">
+
+        <!-- LEFT : IMAGE -->
+        <div style="text-align:center;">
+            <img 
+                src="/static/urine.avif"
+                alt="Urinalysis Illustration"
+                style="
+                    max-width:100%;
+                    border-radius:12px;
+                    box-shadow:0 0 20px rgba(0,255,200,0.25);
+                "
+            >
+            <p style="margin-top:10px;color:#94a3b8;">
+                Urinalysis & Kidney Health Overview
+            </p>
+        </div>
+
+        <!-- RIGHT : FORM -->
+        <div>
+
+            <h3 style="margin-bottom:15px;">📝 Enter Test Values</h3>
+
+            <form action="/predict/urine" method="post">
+
+                <div class="grid">
+
+                    <div>
+                        <label>Urine Color</label>
+                        <select name="color" required>
+                            <option value="">Select</option>
+                            <option value="0">Clear</option>
+                            <option value="1">Yellow</option>
+                            <option value="2">Dark Yellow</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Transparency</label>
+                        <select name="transparency" required>
+                            <option value="">Select</option>
+                            <option value="0">Clear</option>
+                            <option value="1">Cloudy</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Glucose</label>
+                        <select name="glucose" required>
+                            <option value="">Select</option>
+                            <option value="0">Normal</option>
+                            <option value="1">Present</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Protein</label>
+                        <select name="protein" required>
+                            <option value="">Select</option>
+                            <option value="0">Normal</option>
+                            <option value="1">Present</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>pH</label>
+                        <input type="number" step="0.1" name="ph" min="4.5" max="9" required>
+                    </div>
+
+                    <div>
+                        <label>Specific Gravity</label>
+                        <input type="number" step="0.001" name="sg" min="1.005" max="1.030" required>
+                    </div>
+
+                    <div>
+                        <label>White Blood Cells</label>
+                        <input type="number" name="wbc" min="0" max="50" required>
+                    </div>
+
+                    <div>
+                        <label>Red Blood Cells</label>
+                        <input type="number" name="rbc" min="0" max="50" required>
+                    </div>
+
+                </div>
+
+                <br>
+
+                <button type="submit">
+                    🔍 Predict Urine Abnormality
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <p style="margin-top:25px;font-size:13px;color:#94a3b8;">
+        ⚠ Disclaimer: This AI-based system assists in urinalysis risk assessment and does not replace
+        professional medical diagnosis or laboratory confirmation.
+    </p>
+
+</div>
+
+{% endblock %}

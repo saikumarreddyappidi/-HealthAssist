@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>HealthAssist Login</title>
+
+<style>
+body{
+    background: linear-gradient(135deg, #020617, #0f172a);
+    font-family: "Segoe UI", sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+}
+
+/* LOGIN CARD */
+.card{
+    background:#020617;
+    padding:40px;
+    width:340px;
+    border-radius:18px;
+    box-shadow:0 0 35px rgba(56,189,248,0.25);
+}
+
+/* TITLE */
+.card h2{
+    text-align:center;
+    margin-bottom:5px;
+}
+
+.card p{
+    text-align:center;
+    color:#94a3b8;
+    font-size:14px;
+    margin-bottom:25px;
+}
+
+/* INPUTS */
+input, select{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border:none;
+    border-radius:10px;
+    background:#0f172a;
+    color:white;
+    outline:none;
+}
+
+input::placeholder{
+    color:#64748b;
+}
+
+input:focus, select:focus{
+    box-shadow:0 0 0 2px #38bdf8;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    background:#38bdf8;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#0ea5e9;
+}
+
+/* FOOTER */
+.footer{
+    text-align:center;
+    margin-top:15px;
+    font-size:13px;
+    color:#64748b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>🏥 HealthAssist</h2>
+    <p>Clinical Decision Support System</p>
+
+    <form action="/login" method="post">
+
+    <input type="text" name="username" placeholder="Username" required>
+
+    <input type="password" name="password" placeholder="Password" required>
+
+    <select name="role" required>
+        <option value="">Select Role</option>
+        <option value="patient">Patient</option>
+        <option value="admin">Admin</option>
+    </select>
+
+    <button type="submit">🔐 Login</button>
+</form>
+
+
+    <div class="footer">
+        Secure Medical Access
+    </div>
+
+</div>
+
+</body>
+</html>
