@@ -63,32 +63,52 @@
 
         <h4>🔍 Clinical Interpretation</h4>
         {% if risk=='Low Risk' %}
-            <p style="color:#16a34a;">Clinical indicators are within normal limits.</p>
+            <p style="color:#16a34a;">This model estimated a lower risk. It is not a diagnosis and does not rule out a health problem.</p>
         {% elif risk=='Medium Risk' %}
-            <p style="color:#d97706;">Preventive care is advised.</p>
+            <p style="color:#d97706;">Arrange a routine appointment with a healthcare professional to review this result.</p>
         {% else %}
-            <p style="color:#dc2626;">Immediate medical consultation recommended.</p>
+            <p style="color:#dc2626;">Contact a healthcare professional promptly to review this result. A model score alone cannot determine whether this is an emergency.</p>
+            <p>If you have severe symptoms such as chest pain, trouble breathing, fainting, or sudden weakness, contact your local emergency services now rather than waiting for an appointment.</p>
         {% endif %}
 
-        <h4>💡 Recommendations</h4>
-        <ul>
-            {% if risk=='Low Risk' %}
-                <li>Maintain healthy lifestyle</li>
-                <li>Annual checkups</li>
-            {% elif risk=='Medium Risk' %}
-                <li>Consult physician</li>
-                <li>Diet & exercise</li>
-            {% else %}
-                <li>Immediate specialist consultation</li>
-                <li>Further diagnostics</li>
-            {% endif %}
-        </ul>
+        <h4>🌿 General self-care</h4>
+        {% if title == 'Heart Disease' %}
+            <p>Choose balanced meals and regular activity that is appropriate for you. Ask your clinician before making major diet or exercise changes.</p>
+        {% elif title == 'Diabetes' %}
+            <p>Balanced meals with vegetables and fiber-containing foods may support general health. A clinician or dietitian can tailor advice to your needs.</p>
+        {% elif title == 'Kidney Disease' %}
+            <p>Do not change your fluid, salt, protein, or potassium intake based on this score; kidney-related diet needs vary and should be discussed with a clinician.</p>
+        {% else %}
+            <p>Follow your usual care plan. If you have been told to limit fluids, continue following that advice and discuss symptoms with a clinician.</p>
+        {% endif %}
+        <p><strong>Medication:</strong> This risk estimate cannot determine whether you need medicine. Do not start, stop, or change medication based on this result.</p>
     </div>
 
-    <!-- ================= DOCTOR CARD ================= -->
-    <div class="card" style="border-left:6px solid #2563eb;">
-        <h3>👨‍⚕ Doctor Recommendation</h3>
-        <p>{{ recommendation }}</p>
+    <!-- ================= CARE NAVIGATION ================= -->
+    <div class="card care-navigation" style="border-left:6px solid #2563eb;">
+        <h3>👨‍⚕ Find a nearby clinician</h3>
+        {% if title == 'Heart Disease' %}
+            {% set specialist = 'cardiologist' %}
+        {% elif title == 'Diabetes' %}
+            {% set specialist = 'endocrinologist or primary care doctor' %}
+        {% elif title == 'Kidney Disease' %}
+            {% set specialist = 'nephrologist' %}
+        {% else %}
+            {% set specialist = 'primary care doctor' %}
+        {% endif %}
+        <p>Consider contacting a {{ specialist }} to discuss this result. Provider listings do not show appointment availability; call the clinic to ask about dates and times.</p>
+        <form id="provider-search-form">
+            <label for="care-location">City or ZIP/postal code</label>
+            <input id="care-location" name="location" type="text" maxlength="120" autocomplete="address-level2" required>
+            <div class="provider-actions">
+                <button id="provider-search-button" type="submit">Search nearby providers</button>
+                <a id="provider-search-link" class="map-link" target="_blank" rel="noopener noreferrer" hidden>Open nearby provider results in Google Maps</a>
+            </div>
+        </form>
+        <p class="privacy-note">When you search, your city/ZIP and requested specialty are sent to HealthAssist and Google Places to find listings. Your risk score and medical answers are not sent. Opening Maps also shares the search with Google.</p>
+        <p>Directory information may be incomplete or outdated. No appointment is booked here; call the clinic to confirm its details and availability.</p>
+        <p id="provider-status" role="status" aria-live="polite"></p>
+        <div id="provider-results" class="provider-results"></div>
     </div>
 
     <!-- ================= GRAPH CARD ================= -->
@@ -101,25 +121,123 @@
 
 <a href="/dashboard" class="btn-back">⬅ Back to Dashboard</a>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-new Chart(document.getElementById("lineChart"), {
-    type: "line",
-    data: {
-        labels: ["Baseline", "Severity", "Probability"],
-        datasets: [{
-            label: "Risk Trend",
-            data: [20, {{ severity|default(0) }}, {{ probability|default(0) }}],
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56,189,248,0.2)",
-            fill: true,
-            tension: 0.4
-        }]
-    },
-    options: {
-        scales: { y: { beginAtZero: true, max: 100 } }
+const searchForm = document.getElementById("provider-search-form");
+searchForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const location = document.getElementById("care-location").value.trim();
+    if (!location) return;
+
+    const mapsUrl = new URL("https://www.google.com/maps/search/");
+    mapsUrl.searchParams.set("api", "1");
+    mapsUrl.searchParams.set("query", {{ specialist|tojson }} + " near " + location);
+    const searchLink = document.getElementById("provider-search-link");
+    searchLink.href = mapsUrl.toString();
+    searchLink.hidden = false;
+    document.querySelector(".provider-actions").classList.add("has-maps");
+
+    const searchButton = document.getElementById("provider-search-button");
+    const status = document.getElementById("provider-status");
+    const results = document.getElementById("provider-results");
+    searchButton.disabled = true;
+    searchButton.textContent = "Searching...";
+    status.textContent = "";
+    results.replaceChildren();
+
+    try {
+        const response = await fetch("/api/providers", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ location, disease: {{ title|tojson }} })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "Provider search failed. Try Google Maps.");
+        }
+
+        if (!data.providers.length) {
+            status.textContent = "No provider listings were found for that area. Try another location or use Google Maps.";
+            return;
+        }
+
+        status.textContent = "Nearby provider listings:";
+        for (const provider of data.providers) {
+            const card = document.createElement("article");
+            card.className = "provider-result";
+
+            const name = document.createElement("h4");
+            name.textContent = provider.name;
+            card.appendChild(name);
+
+            if (provider.address) {
+                const address = document.createElement("p");
+                address.textContent = provider.address;
+                card.appendChild(address);
+            }
+
+            if (provider.phone) {
+                const phone = document.createElement("a");
+                phone.href = "tel:" + provider.phone.replace(/[^\d+]/g, "");
+                phone.textContent = provider.phone;
+                card.appendChild(phone);
+            } else {
+                const noPhone = document.createElement("p");
+                noPhone.textContent = "Phone number not listed. Check the clinic website or Maps.";
+                card.appendChild(noPhone);
+            }
+
+            if (provider.website) {
+                const websiteUrl = new URL(provider.website);
+                if (websiteUrl.protocol === "https:" || websiteUrl.protocol === "http:") {
+                    const website = document.createElement("a");
+                    website.href = websiteUrl.toString();
+                    website.target = "_blank";
+                    website.rel = "noopener noreferrer";
+                    website.textContent = "Clinic website";
+                    card.appendChild(website);
+                }
+            }
+
+            const providerMapsUrl = new URL("https://www.google.com/maps/search/");
+            providerMapsUrl.searchParams.set("api", "1");
+            providerMapsUrl.searchParams.set("query", provider.name + " " + (provider.address || location));
+            const providerMapsLink = document.createElement("a");
+            providerMapsLink.href = providerMapsUrl.toString();
+            providerMapsLink.target = "_blank";
+            providerMapsLink.rel = "noopener noreferrer";
+            providerMapsLink.textContent = "View in Google Maps";
+            card.appendChild(providerMapsLink);
+
+            results.appendChild(card);
+        }
+    } catch (error) {
+        status.textContent = error.message || "Provider search failed. Try Google Maps.";
+    } finally {
+        searchButton.disabled = false;
+        searchButton.textContent = "Search nearby providers";
     }
 });
+
+const chartCanvas = document.getElementById("lineChart");
+if (window.Chart && chartCanvas) {
+    new Chart(chartCanvas, {
+        type: "line",
+        data: {
+            labels: ["Baseline", "Severity", "Probability"],
+            datasets: [{
+                label: "Risk Trend",
+                data: [20, {{ severity|default(0) }}, {{ probability|default(0) }}],
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56,189,248,0.2)",
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, max: 100 } }
+        }
+    });
+}
 </script>
 
 {% endif %}
@@ -130,6 +248,21 @@ new Chart(document.getElementById("lineChart"), {
 .badge.medium{background:#f39c12}
 .badge.high{background:#e74c3c}
 .btn-back{display:inline-block;margin-top:20px;padding:8px 16px;background:#334155;color:white;border-radius:6px;text-decoration:none}
+.care-navigation form{display:grid;gap:10px;margin-top:18px}
+.care-navigation label{font-weight:600}
+.care-navigation input{box-sizing:border-box;width:100%;max-width:420px;padding:10px;border:1px solid #64748b;border-radius:6px;background:#0f172a;color:#e5e7eb}
+.provider-actions{display:grid;grid-template-columns:1fr;gap:10px;max-width:560px}
+.provider-actions.has-maps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.care-navigation button,.map-link{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;padding:10px 14px;border:0;border-radius:6px;background:#2563eb;color:white;font:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.care-navigation button:disabled{opacity:.7;cursor:wait}
+.care-navigation .privacy-note{font-size:13px;color:#94a3b8}
+.provider-results{display:grid;gap:10px;margin-top:12px}
+.provider-result{padding:14px;border:1px solid #334155;border-radius:10px;background:#0f172a}
+.provider-result h4{margin:0 0 8px}
+.provider-result p{margin:6px 0}
+.provider-result a{display:inline-block;margin:4px 12px 4px 0;color:#7dd3fc;overflow-wrap:anywhere}
+.map-link[hidden]{display:none}
+@media(max-width:520px){.provider-actions.has-maps{grid-template-columns:1fr}}
 </style>
 
 {% endblock %}

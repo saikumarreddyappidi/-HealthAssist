@@ -1,4 +1,5 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, jsonify, render_template, request, redirect, session
+import json
 import joblib
 import numpy as np
 import os
@@ -7,6 +8,8 @@ import pytesseract
 import pdfplumber
 from PIL import Image
 import re
+import urllib.error
+import urllib.request
 from werkzeug.utils import secure_filename
 
 # ================= APP CONFIG =================
@@ -199,6 +202,95 @@ def report_page():
     if "user" not in session:
         return redirect("/")
     return render_template("report_upload.html")
+
+
+@app.route("/api/providers", methods=["POST"])
+def nearby_providers():
+    if "user" not in session:
+        return jsonify(error="Please log in to search for providers."), 401
+
+    api_key = os.environ.get("GOOGLE_PLACES_API_KEY")
+    if not api_key:
+        return jsonify(
+            error="Provider details are not configured. You can still use the Google Maps search."
+        ), 503
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Send a JSON request with a location and condition."), 400
+
+    location = data.get("location")
+    disease = data.get("disease")
+    specialists = {
+        "Heart Disease": "cardiologist",
+        "Diabetes": "endocrinologist or primary care doctor",
+        "Kidney Disease": "nephrologist",
+        "Urinalysis": "primary care doctor",
+    }
+    if not isinstance(location, str) or not location.strip() or len(location) > 120:
+        return jsonify(error="Enter a city or ZIP/postal code up to 120 characters."), 400
+    location = location.strip()
+    if re.search(r"[\x00-\x1f\x7f]", location):
+        return jsonify(error="Location contains unsupported characters."), 400
+    if not isinstance(disease, str) or disease not in specialists:
+        return jsonify(error="Select a supported condition before searching."), 400
+
+    payload = json.dumps({
+        "textQuery": f"{specialists[disease]} near {location}",
+        "maxResultCount": 5,
+    }).encode("utf-8")
+    api_request = urllib.request.Request(
+        "https://places.googleapis.com/v1/places:searchText",
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": api_key,
+            "X-Goog-FieldMask": (
+                "places.displayName,places.formattedAddress,"
+                "places.nationalPhoneNumber,places.websiteUri"
+            ),
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(api_request, timeout=10) as response:
+            response_data = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        app.logger.warning("Google Places provider lookup failed with HTTP %s", error.code)
+        return jsonify(error="Provider lookup failed. Try again or use Google Maps search."), 502
+    except (urllib.error.URLError, TimeoutError):
+        app.logger.warning("Google Places provider lookup could not reach the service.")
+        return jsonify(error="Provider lookup is temporarily unavailable. Try Google Maps search."), 502
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        app.logger.error("Google Places returned an invalid provider response.")
+        return jsonify(error="Provider lookup returned an invalid response. Try Google Maps search."), 502
+
+    if not isinstance(response_data, dict):
+        app.logger.error("Google Places returned an unexpected provider response.")
+        return jsonify(error="Provider lookup returned an invalid response. Try Google Maps search."), 502
+
+    providers = []
+    places = response_data.get("places", [])
+    if isinstance(places, list):
+        for place in places:
+            if not isinstance(place, dict):
+                continue
+            display_name = place.get("displayName")
+            name = display_name.get("text") if isinstance(display_name, dict) else None
+            if not isinstance(name, str) or not name.strip():
+                continue
+            address = place.get("formattedAddress")
+            phone = place.get("nationalPhoneNumber")
+            website = place.get("websiteUri")
+            providers.append({
+                "name": name,
+                "address": address if isinstance(address, str) else "",
+                "phone": phone if isinstance(phone, str) else "",
+                "website": website if isinstance(website, str) else "",
+            })
+
+    return jsonify(providers=providers)
 
 
 # ================= FORM PREDICTIONS =================

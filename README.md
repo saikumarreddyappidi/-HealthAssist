@@ -191,6 +191,17 @@ python app.py
 5️⃣ Open Browser
 http://127.0.0.1:5000
 
+# Optional Nearby Provider Directory
+
+The results page can show provider names, addresses, phone numbers, and websites using Google Places API (New). To enable it, enable Places API (New) for a Google Cloud project, create and restrict an API key, then set `GOOGLE_PLACES_API_KEY` in the app environment. For local PowerShell:
+
+```powershell
+$env:GOOGLE_PLACES_API_KEY = "your-key"
+py -3.13 app.py
+```
+
+For hosted deployments, add `GOOGLE_PLACES_API_KEY` in the service's environment settings. Do not commit the key or paste it into chat. Without the key, the Google Maps search link remains available. Provider listings can be incomplete or outdated; patients must call clinics to confirm details and appointment availability. This integration does not show slots or book appointments.
+
 # ⚠ Disclaimer
 
 This system provides AI-based risk estimation only and does not replace professional medical diagnosis or treatment.
